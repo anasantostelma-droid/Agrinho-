@@ -1,0 +1,27 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #0d110d;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.barra-google {
+  border: 1px solid #dfe1e5;
+  border-radius: 24px;
+  padding: 14px 25px;
+  width: 450px;
+  font-size: 16px;
+  outline: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: box-shadow 0.3s;
+}
+
+.barra-google:hover, .barra-google:focus {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Esconde o seletor de arquivo padrão do navegador */
+#input-file {
+  display: none !important;
+}
