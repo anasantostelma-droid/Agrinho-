@@ -1,285 +1,247 @@
 let tela = "google";
 let abaAtiva = "sobre";
 let imagensGaleria = [null, null, null, null, null, null];
-let inputArquivo, inputBusca;
+let inputArquivo, inputBusca, inputEmail;
 let particulasOrgânicas = [];
+let fogos = [];
 let indiceFotoParaTrocar = 0;
-let mensagemEnviada = false; // Controle de feedback de contato
+let mensagemEnviada = false;
 
-// Cores Sustentáveis
+// Cores de Alta Tecnologia
 const VERDE_BIO = "#2ecc71";
-const TERRA_FORTE = "#e67e22";
-const CIANO_AGUA = "#3498db";
 const NEON_VERDE = "#00ff88";
+const CIANO_TECH = "#00d4ff";
+const DARK_BG = "#050a05";
 
 const textos = {
-  "sobre": "O Agrinho 2026 abraça o desafio do 'Equilíbrio entre Produção e Meio Ambiente'. Este tema propõe uma quebra de paradigma: a ideia de que para produzir mais é necessário desmatar mais caiu por terra. Através da Ciência do Solo e da Biotecnologia, o Paraná demonstra que é possível elevar a produtividade por hectare enquanto se recuperam matas ciliares e se protege o lençol freático.",
-  "finalidade": "A FINALIDADE ESTRATÉGICA deste projeto é implementar o modelo de 'Intensificação Sustentável'. Os objetivos são claros: 1. Redução da pegada de carbono; 2. Preservação da biodiversidade do solo; 3. Otimização hídrica extrema. O Paraná busca atingir a meta de 'Carbono Zero' no campo até 2030.",
-  "caracteristicas": "As 5 Características Fundamentais da Produção Equilibrada:",
-  "exemplos": "CASOS DE SUCESSO: Comparativo de Eficiência Produtiva entre o sistema convencional e o sistema de precisão sustentável.",
-  "consequencias": "IMPACTOS E RESULTADOS: O monitoramento sistemático revela que a consequência direta da produção equilibrada é a resiliência do ecossistema e a preservação da saúde do agricultor."
+  "sobre": "SISTEMA DE MONITORAMENTO AGRINHO 2026: O equilíbrio entre produção e meio ambiente é a base da nova Revolução Verde. Utilizamos tecnologia para garantir produtividade máxima com impacto ambiental zero.",
+  "finalidade": "OBJETIVO: Implementar a 'Lavoura de Alta Precisão'. Focamos em regeneração hídrica e sequestro de carbono para atingir metas globais de sustentabilidade.",
+  "caracteristicas": "TECNOLOGIAS APLICADAS NO CAMPO (MÉTRICAS DE EFICIÊNCIA):",
+  "exemplos": "INDICADORES DE PERFORMANCE REAL (PRODUTIVIDADE SC/HA):",
+  "consequencias": "IMPACTOS POSITIVOS MONITORADOS NO ECOSSISTEMA:"
 };
-
-const listaCaracteristicas = [
-  { t: "1. Manejo Integrado de Pragas (MIP)", d: "Uso de inimigos naturais e monitoramento biológico para reduzir defensivos químicos." },
-  { t: "2. Plantio Direto na Palha", d: "Protege o solo contra erosão, mantém a umidade e aumenta o sequestro de carbono." },
-  { t: "3. Agricultura de Precisão", d: "Uso de GPS e sensores para aplicar insumos apenas onde a planta realmente necessita." },
-  { t: "4. Rotação de Culturas", d: "Diversificação de espécies que quebra ciclos de pragas e melhora a nutrição do solo." },
-  { t: "5. Preservação de Áreas de APP", d: "Manutenção de matas ciliares que funcionam como filtros biológicos para os rios." }
-];
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   
-  // Input de Busca estilo Google
-  inputBusca = createInput('').attribute('placeholder', 'Equilíbrio entre Produção e Meio Ambiente...');
+  // Input Google
+  inputBusca = createInput('').attribute('placeholder', 'Digite agrinho 2026...');
   inputBusca.addClass('barra-google');
 
-  // Sistema de upload invisível
+  // Input Email
+  inputEmail = createInput('').attribute('placeholder', 'Digite o e-mail do destinatário...');
+  inputEmail.addClass('barra-google');
+  inputEmail.hide();
+
+  // Sistema de Galeria (PC e Celular)
   inputArquivo = createFileInput(handleFile);
   inputArquivo.id('input-file');
   inputArquivo.style('display', 'none'); 
 
-  // Partículas de fundo (Bio-Ambiente)
   for (let i = 0; i < 40; i++) {
-    particulasOrgânicas.push({x: random(width), y: random(height), tam: random(2, 5), v: random(0.2, 1)});
+    particulasOrgânicas.push({x: random(width), y: random(height), tam: random(1, 3), v: random(0.5, 1.5)});
   }
 }
 
 function draw() {
-  desenharFundoBio();
+  background(DARK_BG);
+  desenharFundoGrid();
   
   if (tela === "google") {
     inputBusca.show();
-    inputBusca.position(width/2 - 200, height/2 + 20);
+    inputEmail.hide();
+    inputBusca.position(width/2 - 160, height/2 + 20);
     desenharInterfaceGoogle();
   } else {
     inputBusca.hide();
     desenharNavbar();
-    if (abaAtiva === "galeria") desenharInterfaceGaleria();
-    else if (abaAtiva === "contato") desenharInterfaceContato();
-    else desenharInterfaceSobre();
+    desenharMenuLateral();
+    desenharPainelConteudo();
+  }
+
+  if (mensagemEnviada) {
+    for (let i = fogos.length - 1; i >= 0; i--) {
+      fogos[i].update();
+      fogos[i].show();
+      if (fogos[i].done()) fogos.splice(i, 1);
+    }
+    if (random(1) < 0.15) fogos.push(new FogoArtificio());
   }
 }
 
-function desenharFundoBio() {
-  for (let i = 0; i <= height; i++) {
-    let inter = map(i, 0, height, 0, 1);
-    let c = lerpColor(color(10, 20, 10), color(40, 30, 15), inter);
-    stroke(c); line(0, i, width, i);
-  }
+function desenharFundoGrid() {
+  stroke(VERDE_BIO + "11");
+  for (let i = 0; i < width; i += 80) line(i, 0, i, height);
+  for (let i = 0; i < height; i += 80) line(0, i, width, i);
   noStroke();
   for (let p of particulasOrgânicas) {
     p.y -= p.v;
     if (p.y < 0) p.y = height;
-    fill(VERDE_BIO + "44");
+    fill(NEON_VERDE + "44");
     ellipse(p.x, p.y, p.tam);
   }
 }
 
+function desenharInterfaceGoogle() {
+  textAlign(CENTER);
+  fill(VERDE_BIO); textSize(80); textStyle(BOLD);
+  text("Google", width/2, height/2 - 40);
+  fill(255, 150); textSize(14); textStyle(NORMAL);
+  text("busque por: agrinho 2026", width/2, height/2 + 85);
+}
+
 function desenharNavbar() {
   fill(0, 220); noStroke(); rect(0, 0, width, 70);
-  fill(VERDE_BIO); textAlign(LEFT); textSize(20); textStyle(BOLD);
-  text("🌱 SUSTENTABILIDADE 2026", 30, 45);
+  fill(NEON_VERDE); textAlign(LEFT); textSize(18); textStyle(BOLD);
+  text("🌱 TECH AGRINHO 2026", 30, 45);
   let menus = ["Sobre", "Galeria", "Contato"];
   for (let i = 0; i < menus.length; i++) {
-    let x = width - 400 + (i * 120);
-    fill(abaAtiva === menus[i].toLowerCase() ? VERDE_BIO : 200);
+    let x = width - 350 + (i * 100);
+    fill(abaAtiva === menus[i].toLowerCase() ? NEON_VERDE : 150);
     text(menus[i], x, 45);
   }
 }
 
-function desenharInterfaceSobre() {
+function desenharMenuLateral() {
+  if (abaAtiva === "galeria" || abaAtiva === "contato") return;
   let ids = ["sobre", "finalidade", "caracteristicas", "exemplos", "consequencias"];
   for (let i = 0; i < ids.length; i++) {
     let y = 100 + (i * 65);
-    let sel = (abaAtiva === ids[i]);
-    fill(sel ? VERDE_BIO : 25); stroke(VERDE_BIO);
-    rect(40, y, 220, 50, 10);
-    fill(sel ? 0 : 255); noStroke(); textAlign(CENTER); textSize(12);
+    let selecionado = (abaAtiva === ids[i]);
+    fill(selecionado ? VERDE_BIO : 20); stroke(NEON_VERDE);
+    rect(40, y, 220, 50, 5);
+    fill(selecionado ? 0 : 255); noStroke(); textAlign(CENTER); textSize(11);
     text(ids[i].toUpperCase(), 150, y + 30);
   }
+}
 
-  // Painel de Conteúdo
-  fill(0, 230); stroke(VERDE_BIO);
-  rect(280, 100, width - 330, height - 150, 15);
-  fill(255); noStroke(); textAlign(LEFT); textSize(17); textStyle(NORMAL);
-  text(textos[abaAtiva] || textos["sobre"], 310, 135, width - 380);
+function desenharPainelConteudo() {
+  if (abaAtiva === "galeria") { desenharInterfaceGaleria(); return; }
+  if (abaAtiva === "contato") { desenharInterfaceContato(); return; }
 
-  // Lógica de Gráficos e Listas
-  if (abaAtiva === "caracteristicas") {
-    for (let i = 0; i < listaCaracteristicas.length; i++) {
-      fill(NEON_VERDE); textStyle(BOLD); textSize(16);
-      text(listaCaracteristicas[i].t, 310, 260 + (i * 75));
-      fill(255); textStyle(NORMAL); textSize(14);
-      text(listaCaracteristicas[i].d, 310, 280 + (i * 75), width - 400);
-    }
-  } else if (abaAtiva === "finalidade") {
-    desenharGraficoFinalidade();
+  // Caixa de Texto e Gráficos
+  fill(0, 150); stroke(CIANO_TECH);
+  rect(280, 100, width - 330, height - 150, 10);
+  fill(255); noStroke(); textAlign(LEFT); textSize(16); textStyle(NORMAL);
+  text(textos[abaAtiva], 310, 140, width - 380);
+
+  if (abaAtiva === "finalidade") {
+    desenharBarra(300, "REDUÇÃO DE CARBONO", 85, NEON_VERDE);
+    desenharBarra(380, "PRESERVAÇÃO DE NASCENTES", 97, CIANO_TECH);
+  } else if (abaAtiva === "caracteristicas") {
+    desenharBarra(300, "USO DE BIOINSUMOS (METAS)", 78, NEON_VERDE);
+    desenharBarra(380, "AGRICULTURA DE PRECISÃO", 92, CIANO_TECH);
   } else if (abaAtiva === "exemplos") {
-    desenharBarrasExemplos();
+    desenharBarra(300, "PRODUÇÃO SUSTENTÁVEL (485 sc/ha)", 90, NEON_VERDE);
+    desenharBarra(380, "PRODUÇÃO CONVENCIONAL (310 sc/ha)", 60, "#ff4444");
   } else if (abaAtiva === "consequencias") {
-    desenharGraficoConsequencias();
+    desenharBarra(300, "RECUPERAÇÃO DA BIODIVERSIDADE", 88, NEON_VERDE);
+    desenharBarra(380, "SAÚDE DO ECOSSISTEMA", 94, CIANO_TECH);
   }
 }
 
-function desenharGraficoFinalidade() {
-  let metas = [
-    {l: "Recuperação de Mata Ciliar", p: 94},
-    {l: "Redução de Carbono (CO2)", p: 82},
-    {l: "Uso de Defensivos Biológicos", p: 68}
-  ];
-  for (let i = 0; i < metas.length; i++) {
-    let y = 300 + (i * 85);
-    fill(255); textSize(15); text(metas[i].l, 310, y);
-    fill(40); rect(310, y + 10, 400, 15, 10);
-    fill(CIANO_AGUA); rect(310, y + 10, map(metas[i].p, 0, 100, 0, 400), 15, 10);
-    fill(NEON_VERDE); textStyle(BOLD); text(metas[i].p + "%", 720, y + 23);
-    textStyle(NORMAL);
-  }
-}
-
-function desenharBarrasExemplos() {
-  let dados = [
-    {l: "PRODUÇÃO COM TECNOLOGIA BIO", v: 485, c: VERDE_BIO},
-    {l: "PRODUÇÃO CONVENCIONAL", v: 310, c: TERRA_FORTE}
-  ];
-  for (let i = 0; i < dados.length; i++) {
-    let y = 350 + (i * 95);
-    fill(255); text(dados[i].l, 310, y);
-    fill(dados[i].c); rect(310, y + 10, map(dados[i].v, 0, 500, 0, 400), 30, 5);
-    fill(255); textStyle(BOLD); text(dados[i].v + " sc/ha", 730, y + 32);
-    textStyle(NORMAL);
-  }
-}
-
-function desenharGraficoConsequencias() {
-  let impactos = [{l: "Solo Fértil", v: 91}, {l: "Água Pura", v: 85}, {l: "Biodiversidade", v: 78}];
-  textAlign(CENTER);
-  for (let i = 0; i < impactos.length; i++) {
-    let x = 400 + (i * 220);
-    let y = 480;
-    noFill(); stroke(40); strokeWeight(12); ellipse(x, y, 110);
-    stroke(VERDE_BIO); arc(x, y, 110, 110, -HALF_PI, map(impactos[i].v, 0, 100, 0, TWO_PI) - HALF_PI);
-    noStroke(); fill(255); textStyle(BOLD); textSize(20); text(impactos[i].v + "%", x, y + 8);
-    fill(200); textStyle(NORMAL); textSize(14); text(impactos[i].l, x, y + 80);
-  }
+function desenharBarra(y, label, p, col) {
+  fill(255); textSize(14); text(label + " : " + p + "%", 310, y);
+  fill(30); rect(310, y + 10, 400, 20, 5);
+  fill(col); rect(310, y + 10, map(p, 0, 100, 0, 400), 20, 5);
 }
 
 function desenharInterfaceGaleria() {
-  textAlign(CENTER); fill(VERDE_BIO); textSize(26); textStyle(BOLD);
-  text("REPOSITÓRIO DE PRÁTICAS SUSTENTÁVEIS", width/2, 110);
-  textSize(14); fill(200); text("Clique nos quadros para carregar fotos do seu sistema", width/2, 135);
-  
+  textAlign(CENTER); fill(NEON_VERDE); textSize(22); text("GALERIA INTERATIVA - CLIQUE NO QUADRADO", width/2, 120);
   for (let i = 0; i < 6; i++) {
-    let x = 150 + (i % 3) * ((width - 300) / 3);
+    let x = 150 + (i % 3) * (width/4);
     let y = 180 + floor(i / 3) * 230;
-    
-    stroke(VERDE_BIO); strokeWeight(2); fill(255, 10); 
-    rect(x, y, 260, 190, 12);
-    
+    stroke(CIANO_TECH); fill(15); rect(x, y, 250, 180, 10);
     if (imagensGaleria[i]) {
-      image(imagensGaleria[i], x + 10, y + 10, 240, 170);
+      image(imagensGaleria[i], x+5, y+5, 240, 170);
     } else {
-      noStroke(); fill(255, 80); textSize(14);
-      text("📷 CLIQUE PARA\nADICIONAR IMAGEM", x + 130, y + 95);
+      fill(255, 50); noStroke(); text("ADICIONAR FOTO", x+125, y+95);
     }
-  }
-}
-
-function handleFile(f) {
-  if (f.type === 'image') {
-    loadImage(f.data, (img) => {
-      imagensGaleria[indiceFotoParaTrocar] = img;
-    });
   }
 }
 
 function desenharInterfaceContato() {
   let cx = width/2, cy = height/2;
-  
-  // Caixa de Diálogo
-  fill(0, 240); stroke(VERDE_BIO); strokeWeight(2);
-  rect(cx - 250, cy - 160, 500, 320, 20);
-  
-  fill(VERDE_BIO); textAlign(CENTER); textStyle(BOLD); textSize(26);
-  text("CANAL DIRETO AGRINHO", cx, cy - 110);
-  
-  fill(255); textStyle(NORMAL); textSize(18);
-  text("E-mail para suporte pedagógico:", cx, cy - 60);
-  fill(CIANO_AGUA); textStyle(BOLD);
-  text("ana.santos.telma@escola.pr.gov.br", cx, cy - 30);
-  
   if (!mensagemEnviada) {
-    // Botão de Enviar
-    let sobreBotao = (mouseX > cx - 120 && mouseX < cx + 120 && mouseY > cy + 40 && mouseY < cy + 100);
-    fill(sobreBotao ? NEON_VERDE : VERDE_BIO);
-    noStroke();
-    rect(cx - 120, cy + 40, 240, 60, 15);
-    
-    fill(0); textStyle(BOLD); textSize(20);
-    text("ENVIAR MENSAGEM", cx, cy + 78);
+    fill(0, 200); stroke(NEON_VERDE); rect(cx - 200, cy - 150, 400, 300, 15);
+    fill(NEON_VERDE); textAlign(CENTER); text("ENVIAR RELATÓRIO", cx, cy - 100);
+    inputEmail.show();
+    inputEmail.position(cx - 150, cy - 20);
+    fill(NEON_VERDE); rect(cx - 80, cy + 60, 160, 50, 10);
+    fill(0); text("ENVIAR", cx, cy + 92);
   } else {
-    // Feedback de Sucesso
-    fill(NEON_VERDE); textStyle(BOLD); textSize(20);
-    text("✔️ ENVIADA COM SUCESSO!", cx, cy + 78);
+    inputEmail.hide();
+    fill(0, 250); stroke(CIANO_TECH); rect(cx - 200, cy - 80, 400, 160, 20);
+    fill(NEON_VERDE); textSize(24); text("SUCESSO!", cx, cy - 10);
+    fill(255); textSize(14); text("Obrigado por apoiar o Agrinho 2026!", cx, cy + 30);
+  }
+}
+
+function handleFile(f) {
+  if (f.type === 'image') {
+    loadImage(f.data, img => { imagensGaleria[indiceFotoParaTrocar] = img; });
   }
 }
 
 function mousePressed() {
   if (tela === "google") return;
   
-  // Navegação Superior
   if (mouseY < 70) {
-    mensagemEnviada = false; // Reseta o estado ao mudar de aba
-    if (mouseX > width - 400 && mouseX < width - 300) abaAtiva = "sobre";
-    if (mouseX > width - 280 && mouseX < width - 180) abaAtiva = "galeria";
-    if (mouseX > width - 160 && mouseX < width - 60) abaAtiva = "contato";
+    if (mouseX > width - 350 && mouseX < width - 250) abaAtiva = "sobre";
+    if (mouseX > width - 250 && mouseX < width - 150) abaAtiva = "galeria";
+    if (mouseX > width - 150 && mouseX < width - 50) abaAtiva = "contato";
+    mensagemEnviada = false;
   }
-  
-  // Menu Lateral
+
   let ids = ["sobre", "finalidade", "caracteristicas", "exemplos", "consequencias"];
   for (let i = 0; i < 5; i++) {
-    if (mouseX > 40 && mouseX < 260 && mouseY > 100 + i*65 && mouseY < 150 + i*65) {
-      abaAtiva = ids[i];
-    }
+    if (mouseX > 40 && mouseX < 260 && mouseY > 100 + i*65 && mouseY < 150 + i*65) abaAtiva = ids[i];
   }
-  
-  // Ação de Enviar no Contato
-  if (abaAtiva === "contato") {
-    let cx = width/2, cy = height/2;
-    if (mouseX > cx - 120 && mouseX < cx + 120 && mouseY > cy + 40 && mouseY < cy + 100) {
-      mensagemEnviada = true;
-    }
-  }
-  
-  // Ação de Upload na Galeria
+
   if (abaAtiva === "galeria") {
     for (let i = 0; i < 6; i++) {
-      let x = 150 + (i % 3) * ((width - 300) / 3);
+      let x = 150 + (i % 3) * (width/4);
       let y = 180 + floor(i / 3) * 230;
-      if (mouseX > x && mouseX < x + 260 && mouseY > y && mouseY < y + 190) {
+      if (mouseX > x && mouseX < x+250 && mouseY > y && mouseY < y+180) {
         indiceFotoParaTrocar = i;
         document.getElementById('input-file').click();
       }
     }
   }
-}
 
-function keyPressed() { 
-  if (keyCode === ENTER && inputBusca.value() !== "") {
-    tela = "portal"; 
+  if (abaAtiva === "contato" && !mensagemEnviada) {
+    let cx = width/2, cy = height/2;
+    if (mouseX > cx - 80 && mouseX < cx + 80 && mouseY > cy + 60 && mouseY < cy + 110) {
+      if (inputEmail.value().includes("@")) mensagemEnviada = true;
+      else alert("Por favor, digite um e-mail válido!");
+    }
   }
 }
 
-function desenharInterfaceGoogle() { 
-  textAlign(CENTER); 
-  // Sombra suave para o logo
-  fill(0, 50); text("Google", width/2 + 4, height/2 - 36);
-  fill(VERDE_BIO); textSize(90); textStyle(BOLD); 
-  text("Google", width/2, height/2 - 40); 
+function keyPressed() {
+  if (key === 'Enter' && tela === "google") {
+    if (inputBusca.value().trim().toLowerCase() === "agrinho 2026") tela = "portal";
+  }
 }
 
-function windowResized() { 
-  resizeCanvas(windowWidth, windowHeight); 
+// Lógica de Fogos de Artifício
+class FogoArtificio {
+  constructor() {
+    this.x = random(width); this.y = height; this.tY = random(height/2);
+    this.exploded = false; this.p = []; this.c = color(random(255), 255, 150);
+  }
+  update() {
+    if (!this.exploded) { this.y -= 6; if (this.y <= this.tY) { this.exploded = true; for(let i=0; i<20; i++) this.p.push(new P(this.x, this.y, this.c)); } }
+    else { for (let i=this.p.length-1; i>=0; i--) { this.p[i].up(); if (this.p[i].life <= 0) this.p.splice(i,1); } }
+  }
+  show() { if (!this.exploded) { fill(255); ellipse(this.x, this.y, 4); } else { for (let part of this.p) part.sh(); } }
+  done() { return this.exploded && this.p.length === 0; }
 }
+
+class P {
+  constructor(x,y,c) { this.pos = createVector(x,y); this.v = p5.Vector.random2D().mult(random(2,4)); this.life = 255; this.c = c; }
+  up() { this.pos.add(this.v); this.life -= 5; }
+  sh() { noStroke(); fill(red(this.c), green(this.c), blue(this.c), this.life); ellipse(this.pos.x, this.pos.y, 3); }
+}
+
+function windowResized() { resizeCanvas(windowWidth, windowHeight); }
